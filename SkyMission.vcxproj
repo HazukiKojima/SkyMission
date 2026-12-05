@@ -410,7 +410,9 @@
     <REDoxWrapperPublishStamp>$(ProjectDir)External\REDoxWrapper\obj\native-publish\$(Configuration)\win-x64.stamp</REDoxWrapperPublishStamp>
   </PropertyGroup>
   <Target Name="PublishREDoxWrapper" BeforeTargets="ClCompile" Condition="'$(Platform)' == 'x64'" Inputs="@(REDoxWrapperPublishInput)" Outputs="$(REDoxWrapperPublishStamp);$(REDoxWrapperPublishDll)">
-    <Exec Command="set DOTNET_CLI_UI_LANGUAGE=en&#xD;&#xA;dotnet publish &quot;$(ProjectDir)External\REDoxWrapper\REDoxWrapper.csproj&quot; -c $(Configuration) -r win-x64" />
+    <Exec Command="set DOTNET_CLI_UI_LANGUAGE=en&#xD;&#xA;dotnet publish &quot;$(ProjectDir)External\REDoxWrapper\REDoxWrapper.csproj&quot; -c $(Configuration) -r win-x64"
+          StdOutEncoding="UTF-8"
+          StdErrEncoding="UTF-8" />
     <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('$(REDoxWrapperPublishStamp)'))" />
     <Touch Files="$(REDoxWrapperPublishStamp)" AlwaysCreate="true" />
   </Target>
