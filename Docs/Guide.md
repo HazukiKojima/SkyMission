@@ -9,11 +9,11 @@
 | OS | Windows 10 / Windows 11、x64 |
 | IDE / C++ | Visual Studio 2026（18.x）、デスクトップC++ワークロード、MSVC v145 |
 | Windows SDK | Windows SDK 10.0.26100.0 以降（DirectX 12・FXC・GameInputヘッダーを含む） |
-| .NET | .NET 10 SDK 10.0.404 以降とNative AOTに必要なC++ビルドツール |
+| .NET | .NET 10 SDK 10.0.100 以降とNative AOTに必要なC++ビルドツール |
 | GPU | DirectX 12対応GPU。利用できない場合はWARPへフォールバック |
 
 Debug / Releaseのツールセットはv145に統一しています。動作確認の対象はx64です。
-`global.json` は.NET 10 SDK 10.0.404 以降を選び、インストール済みの10.0系の最新feature bandへロールフォワードします。
+RE:Doxの公式要件は.NET 10以降です。このプロジェクトの最低SDKは.NET 10の初回SDKである10.0.100とし、`global.json` の `latestFeature` 設定でインストール済みの.NET 10 SDKへロールフォワードします。
 リポジトリ直下で `dotnet --version` を実行すると、ビルドに使われるSDKのバージョンを確認できます。
 
 ## 初回ビルドと起動
