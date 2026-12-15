@@ -466,7 +466,7 @@
     <None Include="Assets\Aircraft\N1K2JShidenKai\weapon.json" />
     <None Include="Assets\Ammunition\20mmAmmo\ammunition.json" />
     <None Include="Assets\Ammunition\20mmAmmo\modelImport.json" />
-    <None Include="Docs\Design\PlayerAircraftGun.md" />
+    <None Include="Docs\README.md" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Scene\Bounds3.h" />
@@ -493,7 +493,7 @@
     <ClCompile Include="Game\UI\CombatHudPresenter.cpp" />
     <None Include="Assets\Combat\targeting.json" />
     <None Include="Assets\UI\combatHud.json" />
-    <None Include="Docs\Design\TargetLockCombatHud.md" />
+    <None Include="Docs\Design.md" />
     <FxCompile Include="Engine\Renderer\Shader\HudVS.hlsl"><ShaderType>Vertex</ShaderType><ShaderModel>5.0</ShaderModel><EntryPointName>VS</EntryPointName></FxCompile>
     <FxCompile Include="Engine\Renderer\Shader\HudPS.hlsl"><ShaderType>Pixel</ShaderType><ShaderModel>5.0</ShaderModel><EntryPointName>PS</EntryPointName></FxCompile>
   </ItemGroup>
@@ -519,7 +519,7 @@
   <ItemGroup>
     <ClCompile Include="Game\Effects\Presentation\GunEffectPresenter.cpp" />
     <ClInclude Include="Game\Weapons\Gun\GunShotEvent.h" />
-    <None Include="Docs\Design\GunFireEffects.md" />
+    <None Include="Docs\Settings.md" />
     <None Include="Assets\Ammunition\Rocket\ammunition.json" />
     <None Include="Assets\Ammunition\Rocket\modelImport.json" />
   </ItemGroup>

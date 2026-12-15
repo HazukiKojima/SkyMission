@@ -46,7 +46,7 @@ GPUが描画を終えるまで毎回CPUが待つと、次のフレームの準�
 
 敵機は、今の速度と向きで飛び続けたときにプレイヤーとどこまで近づくかを予測して、離脱を始めます。離脱後は、編隊内の位置に応じて反転に必要な距離を変え、全機が一斉に向き直るのを抑えています。
 
-[敵機AIの行動切り替え](Game/Aircraft/AircraftAIController.cpp#L57-L114) · [飛行パターンの設計](Docs/Design/EnemyTailPursuit.md)
+[敵機AIの行動切り替え](Game/Aircraft/AircraftAIController.cpp#L57-L114) · [飛行パターンの設計](Docs/Design.md#敵機の動き)
 
 ### 撃ち始めと連射中で変わるコントローラーの振動
 
@@ -58,7 +58,7 @@ GPUが描画を終えるまで毎回CPUが待つと、次のフレームの準�
 
 配布ZIPが手元にある場合は、展開して直下の `SkyMission.exe` を起動します。配布版の起動にSDKは不要です。
 
-Visual Studio 2026で `SkyMission.slnx` をビルドするには、Windows SDK 10.0.26100.0以降と .NET 10 SDK 10.0.100以降が必要です。未導入の場合は、初回ビルドの前にインストールしてください。手順は[開発・操作ガイド](Docs/Guide.md#初回ビルドと起動)を参照してください。
+Visual Studio 2026で `SkyMission.slnx` をビルドするには、Windows SDK 10.0.26100.0以降と .NET 10 SDK 10.0.100以降が必要です。未導入の場合は、初回ビルドの前にインストールしてください。手順は[開発・操作ガイド](Docs/README.md#初回ビルドと起動)を参照してください。
 
 タイトル画面で **Enter**、Xboxの **A**、またはPlayStationの **×** を押すと開始します。
 
@@ -73,6 +73,6 @@ Visual Studio 2026で `SkyMission.slnx` をビルドするには、Windows SDK 1
 
 ## 開発資料
 
-- [ビルド・配布・全操作・テスト](Docs/Guide.md) — Visual Studio 2026、Windows SDK、.NET 10のセットアップを含みます。
-- [シーンのライフサイクル](Docs/Design/FlightSceneLifecycle.md) · [ゲーム設定の一覧](Docs/Design/GameplaySettings.md)
-- [RE:Doxとnlohmann/jsonの読み込み時間の比較](Docs/Benchmarks/SceneSettingsLoading.md)
+- [ビルド・配布・全操作・テスト](Docs/README.md) — Visual Studio 2026、Windows SDK、.NET 10のセットアップを含みます。
+- [シーンのライフサイクル](Docs/Design.md#ミッションの進行と再挑戦) · [ゲーム設定の一覧](Docs/Settings.md)
+- [RE:Dox・System.Text.Json・nlohmann/jsonの性能比較](Docs/Performance.md)

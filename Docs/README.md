@@ -1,6 +1,8 @@
 # SkyMission 開発・操作ガイド
 
-[作品紹介](../README.md) · [操作](#操作) · [初回ビルドと起動](#初回ビルドと起動) · [配布用ZIPの作成](#配布用zipの作成)
+[作品紹介](../README.md) · [ゲームの設計](Design.md) · [設定ファイル一覧](Settings.md)
+
+[操作](#操作) · [初回ビルドと起動](#初回ビルドと起動) · [配布用ZIPの作成](#配布用zipの作成)
 
 配布版はZIPをすべて展開し、直下の `SkyMission.exe` を起動してください。SDKやGameInputの追加インストールは不要です。WindowsのNエディションでは音声処理に [Media Feature Pack](https://support.microsoft.com/en-us/windows/experience/platform-variants/media-feature-pack-for-windows-n) が必要です。
 
@@ -69,8 +71,7 @@ powershell -NoProfile -File .\Tools\Distribution\Package.ps1
 
 [配布スクリプト](../Tools/Distribution/Package.ps1) がRelease版をビルドし、`artifacts/distribution/日時/` に配布フォルダーと `SkyMission.zip` を作ります。ビルド済みのRelease版を使うときは `-SkipBuild` を指定します。
 
-## 開発資料
+## テストと性能比較
 
-- [設定ファイル一覧](Design/GameplaySettings.md) · [演出の流れ](Design/Cinematic.md) · [画面表示](Design/VintageHud.md)
-- [描画の負荷と計測](Design/RenderingPerformance.md) · [コード規約](Design/ShaderWarningsAndCodeStyle.md)
-- [RE:Doxラッパーのテスト](../Tools/RedoxWrapperTests/README.md) · [設定読み込みの比較](../Tools/SceneSettingsBenchmark/README.md)
+- [RE:Doxラッパーのテスト](../Tools/RedoxWrapperTests/README.md) — 設定値の受け渡しやエラー処理を確認します。
+- [JSONの読み込み時間の比較](Performance.md) — 敵機AIの設定を使い、初回取得と再取得の違いを調べました。

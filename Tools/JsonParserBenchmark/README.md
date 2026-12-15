@@ -1,10 +1,10 @@
 # JSONの読み込み時間を比較する
 
-RE:Dox、System.Text.Json、nlohmann/jsonをC++から呼び出して計測します。ゲーム全体の設定を読み込む場合は[シーン設定の比較ツール](../SceneSettingsBenchmark/README.md)を使います。
+RE:Dox、System.Text.Json、nlohmann/jsonをC++から呼び出して計測します。[測定結果と考察](../../Docs/Performance.md)にAI設定30項目の比較をまとめています。
 
 ## 実行方法
 
-[ビルド環境](../../Docs/Guide.md#初回ビルドと起動)を用意し、リポジトリ直下で実行します。初回はnlohmann/json 3.12.0のヘッダーを取得し、SHA-256を確認します。
+[ビルド環境](../../Docs/README.md#初回ビルドと起動)を用意し、リポジトリ直下で実行します。初回はnlohmann/json 3.12.0のヘッダーを取得し、SHA-256を確認します。
 
 次の例では3方式でキャッシュの条件をそろえて計測し、結果を集計します。
 
@@ -17,9 +17,9 @@ RE:Dox、System.Text.Json、nlohmann/jsonをC++から呼び出して計測しま
 
 | オプション | 計測内容 |
 | --- | --- |
-| 指定なし | [基本の比較](../../Docs/Benchmarks/JsonParserPerformance.md) |
-| `-IncludeGameOptimized` | [ゲーム用のラッパー](../../Docs/Benchmarks/RedoxWrapperOptimization.md)を追加 |
-| `-FairOptimized` | [3方式で取得方法とキャッシュを統一](../../Docs/Benchmarks/JsonParserMatchedOptimization.md) |
+| 指定なし | 基本の比較 |
+| `-IncludeGameOptimized` | ゲーム用のラッパーを追加 |
+| `-FairOptimized` | 3方式で取得方法とキャッシュを統一 |
 | `-ManagedSupplement` | .NET内部の処理も別プロセスで計測 |
 
 `-IncludeGameOptimized` と `-FairOptimized` は同時に使えません。条件ごとに出力先を分けると、以前の結果を残せます。

@@ -91,9 +91,6 @@
     <Filter Include="Docs">
       <UniqueIdentifier>{efa5c60b-1a67-4bc7-afae-572b591d3534}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Docs\Design">
-      <UniqueIdentifier>{b616ccd2-4036-452d-95f9-0ec9113ba7ff}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Engine">
       <UniqueIdentifier>{64a96883-8799-43cc-b664-da2427acad72}</UniqueIdentifier>
     </Filter>
@@ -604,11 +601,11 @@
     <None Include="Assets\UI\combatHud.json">
       <Filter>Assets\UI</Filter>
     </None>
-    <None Include="Docs\Design\PlayerAircraftGun.md">
-      <Filter>Docs\Design</Filter>
+    <None Include="Docs\README.md">
+      <Filter>Docs</Filter>
     </None>
-    <None Include="Docs\Design\TargetLockCombatHud.md">
-      <Filter>Docs\Design</Filter>
+    <None Include="Docs\Design.md">
+      <Filter>Docs</Filter>
     </None>
     <None Include="Engine\Renderer\Shader\Common.hlsli">
       <Filter>Engine\Renderer\Shader</Filter>
@@ -621,8 +618,8 @@
     <ClCompile Include="Game\Effects\Presentation\GunEffectPresenter.cpp">
       <Filter>Game\Effects\Presentation</Filter>
     </ClCompile>
-    <None Include="Docs\Design\GunFireEffects.md">
-      <Filter>Docs\Design</Filter>
+    <None Include="Docs\Settings.md">
+      <Filter>Docs</Filter>
     </None>
     <ClInclude Include="Game\Weapons\Gun\GunShotEvent.h">
       <Filter>Game\Weapons\Gun</Filter>

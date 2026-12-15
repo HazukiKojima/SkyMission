@@ -1,3 +1,0 @@
-first_load_us=18462.3
-trace_calls=1484
-documents=39
