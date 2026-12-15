@@ -1,21 +1,56 @@
 # SkyMission
 
-**零戦で敵編隊を突破し、艦隊の中核を狙う3Dフライトアクション。**
+**零戦で敵の哨戒網を突破し、空母を狙う3Dフライトアクション**
 
-C++20とDirectX 12で開発したWindows向けのゲームです。
+1945年の太平洋を舞台に、基地へ迫る艦隊を単機で迎撃します。哨戒機との空戦を切り抜け、空母をロックオンして対艦ミサイルで攻撃。空母の撃破後、増援の敵機をすべて撃墜すると任務成功です。
 
 ![ミッション開始時に太平洋上を飛ぶ敵の哨戒編隊](Docs/Images/mission-opening.png)
 
-## どんなゲームか
+**Windows 10 / 11（x64）** ｜ C++20・DirectX 12 ｜ C#・.NET 10・RE:Dox
 
-1945年の太平洋を舞台に、基地へ迫る艦隊を単機で迎撃します。
-敵の哨戒機を撃墜し、空母をロックオンして対艦ミサイルで攻撃します。空母を撃破した後は、増援や編隊長機との空戦に移ります。
+## 設定の読み込みと描画の仕組み
 
-## 実装の見どころ
+### RE:Doxとは
 
-- **飛行と空戦** — 推力・揚力・抗力を使って機体を動かします。敵機は機体ごとに異なる経路で接近と離脱を繰り返し、プレイヤーは敵の未来位置を示す照準を使って射撃します。[敵機AIの設計](Docs/Design/EnemyTailPursuit.md) · [ロックオンと照準](Docs/Design/TargetLockCombatHud.md)
-- **海と雲の描画** — 海は手前を細かく、遠方を粗く分割して、三角形数を約200万から約13万に削減しました。立体的な積雲は縦横1/3の解像度で計算し、深度を見ながら合成して機体や艦船の手前・奥を表現します。[描画の最適化](Docs/Design/RenderingPerformance.md) · [雲の描画](Docs/Design/VolumetricClouds.md)
-- **入力と調整** — キーボード・マウスに加え、GameInputでXbox・DualShock 4・DualSenseの操作に対応します。射撃・加減速・撃破などで手応えを変え、振動の強さや間隔はJSONで調整できます。[振動設定](Assets/Combat/rumble.json) · [ゲーム設定の設計](Docs/Design/GameplaySettings.md)
+[RE:Dox](https://github.com/CAPCOM-TD-OSS/REDox) は、カプコンが開発した、JSONなどの構造化データを扱う.NET向けライブラリです。SkyMissionでは、[敵機AIの設定](Assets/Aircraft/F4U4Corsair/aiParameters.json)などをJSONから読み込むために使っています。
+
+ゲーム本体のC++からRE:Doxを呼び出せるように、C#で[ラッパー](External/REDoxWrapper/REDoxApi.cs)を実装し、Native AOTでDLLにコンパイルしました。
+
+### DirectX 12でCPUの待ち時間を減らす
+
+GPUが描画を終えるまで毎回CPUが待つと、次のフレームの準備が遅れます。そこで、描画命令の記録に使うメモリを管理する「コマンドアロケーター」を2フレーム分用意し、交互に使っています。
+
+次に使うアロケーターをGPUが使い終えたかどうかは、処理の完了を示す「フェンス」の値で確認します。まだ使用中のときだけCPUが待つため、GPUが描画している間にも次のフレームの準備を進められます。
+
+[フレームの切り替えとフェンスの確認](Engine/Renderer/Device/CommandContext.cpp#L61-L74) · [描画処理の流れ](Engine/Renderer/Renderer.cpp#L96-L151)
+
+### DirectX 12で転送用メモリをいつ解放するか
+
+モデルの読み込み時には、GPUが描画に使うバッファへデータをコピーするため、一時的にアップロードバッファを使います。CPUがコピー命令を送った時点では、GPUがまだ転送元を読み取っている可能性があります。
+
+そこで、初期化時にGPUの転送完了を確認してから、転送用のバッファをまとめて解放します。これにより、転送中のデータを保護しつつ、プレイ中に不要なメモリを残さずに済みます。
+
+[バッファ間のコピー](Engine/Resources/Buffer/BufferUtilities.cpp#L37) · [初期転送の完了確認と解放](Engine/Renderer/Renderer.cpp#L54-L70)
+
+## 操縦と空戦の手応え
+
+### 操縦入力を離したときの機体の動き
+
+旋回をやめた瞬間に機体が水平に戻ると、動きが唐突に見えます。そこで、翼の傾きは徐々に戻しつつ、自動で水平に戻る間は、残った傾きで旋回が続かないようにしました。機体の傾きが戻るのを待たずに、狙った方向で旋回を止められます。
+
+[傾きの補正と旋回の計算](Game/Aircraft/AircraftFlightModel.cpp#L129-L148)
+
+### 敵機ごとに反転のタイミングを変える
+
+敵機は、今の速度と向きで飛び続けたときにプレイヤーとどこまで近づくかを予測して、離脱を始めます。離脱後は、編隊内の位置に応じて反転に必要な距離を変え、全機が一斉に向き直るのを抑えています。
+
+[敵機AIの行動切り替え](Game/Aircraft/AircraftAIController.cpp#L57-L114) · [飛行パターンの設計](Docs/Design/EnemyTailPursuit.md)
+
+### 撃ち始めと連射中で変わるコントローラーの振動
+
+機関砲を撃ち始めた瞬間は、最初の一発が手に伝わるように、コントローラーを短く強く振動させます。ボタンを押し続けると、弱い振動を0.1秒間隔で繰り返し、連射のリズムを伝えます。
+
+[振動の切り替え処理](Game/Combat/CombatRumble.cpp#L64-L73) · [振動の強さと間隔の設定](Assets/Combat/rumble.json#L2-L14)
 
 ## 遊び方
 
@@ -37,4 +72,5 @@ Visual Studio 2026で `SkyMission.slnx` をビルドするには、Windows SDK 1
 ## 開発資料
 
 - [ビルド・配布・全操作・テスト](Docs/Guide.md) — Visual Studio 2026、Windows SDK、.NET 10のセットアップを含みます。
-- [シーンのライフサイクル](Docs/Design/FlightSceneLifecycle.md) · [モデル処理とキャッシュ](Docs/Design/ModelProcessing.md) · [起動時の設定読み込みの計測](Docs/Benchmarks/SceneSettingsLoading.md)
+- [シーンのライフサイクル](Docs/Design/FlightSceneLifecycle.md) · [ゲーム設定の一覧](Docs/Design/GameplaySettings.md)
+- [RE:Doxとnlohmann/jsonの読み込み時間の比較](Docs/Benchmarks/SceneSettingsLoading.md)
