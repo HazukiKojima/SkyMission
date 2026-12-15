@@ -1,14 +1,15 @@
-# モデル処理の責務
+# 3Dモデルの読み込み
 
-モデル読み込みは、取り込み、CPU形状処理、GPUリソース生成に分ける。
+同じモデルを次回起動時にも使うため、変換に時間がかかる形状データをファイルに保存しています。
 
-| 担当 | 責務 |
-| --- | --- |
-| ModelImporter | Assimp設定、FBX解析キャッシュのキー・読み書き、キャッシュ不正時の元ファイル読み込み |
-| ModelGeometry | ノード階層の変換、正規化、回転ノードの支点・軸、CPU頂点・索引とノード位置の生成 |
-| ModelLod | CPU頂点クラスタリングによるLOD生成。UV・法線方向・接線の向きを区別する |
-| Model | マテリアルとSRV、静止メッシュ結合、GPUバッファ生成・所有・描画・転送領域の解放 |
+## 初めて読み込むとき
 
-ModelGeometry.hのMeshGeometryはGPUリソースやAssimpのメッシュポインターを持たない。マテリアルはインデックスとして渡すので、CPU形状処理とLOD生成はImporterの所有期間に依存しない。AssimpのシーンとマテリアルはModel::Load内のImporterが所有し、テクスチャ設定を取り出すまで生存させる。
+1. [ModelImporter](../../Engine/Resources/Mesh/ModelImporter.cpp) がAssimpを使ってFBXを読み込みます。
+2. [ModelGeometry](../../Engine/Resources/Mesh/ModelGeometry.cpp) が頂点や各パーツの位置を計算します。[ModelLod](../../Engine/Resources/Mesh/ModelLod.cpp) では遠くから描くための簡略化した形状も作ります。
+3. [Model](../../Engine/Resources/Mesh/Model.cpp) がテクスチャを用意し、描画に使うGPUバッファを作ります。
 
-既存の正規化、ノード位置、LOD閾値、静止メッシュ結合、回転ノードの独立性、キャッシュ形式、GPU転送完了後の解放タイミングは維持する。
+## 次に読み込むとき
+
+[ModelGeometryCache](../../Engine/Resources/Mesh/ModelGeometryCache.cpp) で元データと読み込み条件を確認します。条件が合えば、変換済みの形状やパーツの位置を復元します。キャッシュを読み込めない場合は元データから作り直します。
+
+保存するのは形状やマテリアルの参照情報です。テクスチャはその都度探して読み込みます。

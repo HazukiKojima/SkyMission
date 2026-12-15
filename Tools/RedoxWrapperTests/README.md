@@ -1,12 +1,17 @@
-# ゲーム側RE:DOXラッパーのテスト
+# RE:Doxラッパーのテスト
+
+[ゲームで使っているC#のコード](../../External/REDoxWrapper/REDoxApi.cs)をテスト用プロジェクトに組み込み、C++に公開する関数を関数ポインター経由で呼び出します。
+
+[.NET 10 SDK](../../Docs/Guide.md#初回ビルドと起動) を用意し、リポジトリ直下で実行してください。
 
 ```powershell
 dotnet run --project Tools/RedoxWrapperTests/RedoxWrapperTests.csproj -c Release -- .
 ```
 
-ゲーム側の実装ソースを直接コンパイルして、公開ネイティブABIを関数ポインターから呼び出す。
-RE:DOX本体やバージョンは変更しない。
-項目順・重複キー・欠落・不正値・配列長・エラー時の出力不変・キャッシュの独立性・UTF-8所有権・
-日本語・ハンドル寿命・並行アクセスを確認する。
-Native AOT実DLLを使うC++回帰テストと性能比較は
-[高速化の検証記録](../../Docs/Benchmarks/RedoxWrapperOptimization.md)を参照。
+## 確認すること
+
+- 項目の順序や配列の長さ、日本語の文字列を正しく扱えるか
+- 値が欠けていたり不正だったりするとき、出力先に途中の結果が残らないか
+- 複数の文書を同時に読み込んでも、キャッシュや文書の参照が混ざらないか
+
+[テストコード](Program.cs) · [ゲーム側の読み込み処理と計測結果](../../Docs/Benchmarks/RedoxWrapperOptimization.md)
