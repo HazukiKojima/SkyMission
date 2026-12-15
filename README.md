@@ -4,19 +4,27 @@
 
 1945年の太平洋を舞台に、基地へ迫る艦隊を単機で迎撃します。哨戒機との空戦を切り抜け、空母をロックオンして対艦ミサイルで攻撃。空母の撃破後、増援の敵機をすべて撃墜すると任務成功です。
 
-![ミッション開始時に太平洋上を飛ぶ敵の哨戒編隊](Docs/Images/mission-opening.png)
+![零戦で旋回しながら敵の哨戒機を追うプレイ画面](Docs/Images/gameplay.png)
 
 **Windows 10 / 11（x64）** ｜ C++20・DirectX 12 ｜ C#・.NET 10・RE:Dox
 
-## 設定の読み込みと描画の仕組み
+## 特に見てほしい実装
 
-### RE:Doxとは
+### RE:DoxとC++の連携
 
-[RE:Dox](https://github.com/CAPCOM-TD-OSS/REDox) は、カプコンが開発した、JSONなどの構造化データを扱う.NET向けライブラリです。SkyMissionでは、[敵機AIの設定](Assets/Aircraft/F4U4Corsair/aiParameters.json)などをJSONから読み込むために使っています。
+[RE:Dox](https://github.com/CAPCOM-TD-OSS/REDox) は、カプコンが開発した、JSONなどの構造化データを扱う.NET向けライブラリです。**C++のゲーム本体から呼び出せるように、C#でラッパーを実装し、Native AOTでDLLにしました。** 敵機AIの設定は、30項目をまとめてC++の構造体に取り込みます。
 
-ゲーム本体のC++からRE:Doxを呼び出せるように、C#で[ラッパー](External/REDoxWrapper/REDoxApi.cs)を実装し、Native AOTでDLLにコンパイルしました。
+[① C#で設定取得用の関数を公開](External/REDoxWrapper/REDoxApi.cs#L130-L133) → [② C++から呼び出して構造体に格納](Engine/Interop/Redox/JsonParametersLoader.h#L28-L46)
 
-### DirectX 12でCPUの待ち時間を減らす
+### 機体の飛行制御
+
+推力・揚力・抗力・重力をもとに機体の速度を計算しています。特にこだわったのは、**旋回を終えるときの操作感**です。操縦入力を離すと、翼は徐々に水平に戻ります。その間は翼の傾きによる旋回を止め、狙った方向に機首を合わせやすくしました。
+
+[自動水平化と旋回の制御](Game/Aircraft/AircraftFlightModel.cpp#L129-L148) · [機体に働く力と速度の計算](Game/Aircraft/AircraftFlightModel.cpp#L174-L197)
+
+## DirectX 12の描画とメモリ管理
+
+### CPUの待ち時間を減らす
 
 GPUが描画を終えるまで毎回CPUが待つと、次のフレームの準備が遅れます。そこで、描画命令の記録に使うメモリを管理する「コマンドアロケーター」を2フレーム分用意し、交互に使っています。
 
@@ -24,7 +32,7 @@ GPUが描画を終えるまで毎回CPUが待つと、次のフレームの準�
 
 [フレームの切り替えとフェンスの確認](Engine/Renderer/Device/CommandContext.cpp#L61-L74) · [描画処理の流れ](Engine/Renderer/Renderer.cpp#L96-L151)
 
-### DirectX 12で転送用メモリをいつ解放するか
+### 転送用メモリをいつ解放するか
 
 モデルの読み込み時には、GPUが描画に使うバッファへデータをコピーするため、一時的にアップロードバッファを使います。CPUがコピー命令を送った時点では、GPUがまだ転送元を読み取っている可能性があります。
 
@@ -32,13 +40,7 @@ GPUが描画を終えるまで毎回CPUが待つと、次のフレームの準�
 
 [バッファ間のコピー](Engine/Resources/Buffer/BufferUtilities.cpp#L37) · [初期転送の完了確認と解放](Engine/Renderer/Renderer.cpp#L54-L70)
 
-## 操縦と空戦の手応え
-
-### 操縦入力を離したときの機体の動き
-
-旋回をやめた瞬間に機体が水平に戻ると、動きが唐突に見えます。そこで、翼の傾きは徐々に戻しつつ、自動で水平に戻る間は、残った傾きで旋回が続かないようにしました。機体の傾きが戻るのを待たずに、狙った方向で旋回を止められます。
-
-[傾きの補正と旋回の計算](Game/Aircraft/AircraftFlightModel.cpp#L129-L148)
+## 空戦の展開と操作の手応え
 
 ### 敵機ごとに反転のタイミングを変える
 
